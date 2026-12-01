@@ -1,0 +1,8 @@
+{
+  "name": "DG60FX 13-Encoder Sweep Analyzer",
+  "short_name": "DG60FX Sweep",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#0f172a"
+}

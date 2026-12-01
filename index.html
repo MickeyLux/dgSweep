@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DG60FX 13-Encoder Sweep Analyzer</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <div class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+    <!-- Header & MIDI Status -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-white">DG60FX 13-Encoder Sweep Analyzer</h1>
+        <p class="text-sm text-slate-400">Guided SysEx sweep (<span class="font-mono text-slate-300">0x00–0xFF</span>) against amp display readings</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <span id="midiStatus" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-950/80 text-amber-300 border border-amber-800/70">
+          MIDI: Initializing...
+        </span>
+        <select id="midiOutputSelect" class="bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-lg px-3 py-1.5">
+          <option value="">Select MIDI Output...</option>
+        </select>
+        <button id="connectMidiBtn" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-sky-600 hover:bg-sky-500 text-white transition">
+          Arm MIDI
+        </button>
+      </div>
+    </header>
+
+    <!-- Sweep Controls -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-900 border border-slate-800 rounded-xl p-4">
+      <div>
+        <label for="stepCountInput" class="block text-xs font-medium text-slate-400 mb-1">Sweep Steps (Dumps)</label>
+        <input id="stepCountInput" type="number" min="2" max="256" value="20"
+          class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      </div>
+
+      <div>
+        <label for="paceMsInput" class="block text-xs font-medium text-slate-400 mb-1">Send Delay (ms)</label>
+        <input id="paceMsInput" type="number" min="0" max="5000" step="25" value="200"
+          class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      </div>
+
+      <div class="flex items-end gap-2 md:col-span-2">
+        <button id="generateSweepBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition">
+          New Sweep
+        </button>
+        <button id="sendCurrentBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          Send Active Dump
+        </button>
+        <button id="exportJsonBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition">
+          Export JSON
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Step Banner -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-slate-400">Active Dump Step</div>
+        <div id="activeStepSummary" class="text-base font-semibold text-white mt-0.5">Step 1 of 20</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="prevStepBtn" type="button" class="px-3 py-1.5 rounded-lg text-sm bg-slate-800 hover:bg-slate-700 border border-slate-700">
+          Previous
+        </button>
+        <button id="sendAndNextBtn" type="button" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">
+          Send &amp; Next
+        </button>
+        <button id="nextStepBtn" type="button" class="px-3 py-1.5 rounded-lg text-sm bg-slate-800 hover:bg-slate-700 border border-slate-700">
+          Next
+        </button>
+      </div>
+    </section>
+
+    <!-- Sweep Matrix Table -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr id="sweepHeaderRow" class="bg-slate-800/90 text-slate-300 border-b border-slate-700">
+              <th class="py-3 px-3 font-semibold sticky left-0 bg-slate-800 z-10">Step</th>
+              <th class="py-3 px-2 font-semibold">Action</th>
+            </tr>
+          </thead>
+          <tbody id="sweepTableBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <h2 id="modalTitle" class="text-base font-bold text-white">Confirm Action</h2>
+      <p id="modalMessage" class="text-sm text-slate-300"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modalCancelBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm bg-slate-800 hover:bg-slate-700 text-slate-200">
+          Cancel
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
