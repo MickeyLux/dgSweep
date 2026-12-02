@@ -1,4 +1,4 @@
-const CACHE_NAME = "dg60fx-sweep-v1";
+const CACHE_NAME = "dg60fx-sweep-v1.01";
 const ASSETS = [
   "./",
   "./index.html",

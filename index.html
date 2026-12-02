@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="manifest.webmanifest" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="app.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
   <div class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
@@ -47,6 +48,9 @@
       <div class="flex items-end gap-2 md:col-span-2">
         <button id="generateSweepBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition">
           New Sweep
+        </button>
+        <button id="appendMissingRowBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-amber-700 hover:bg-amber-600 text-white transition">
+          + Missing & 0xFD Row
         </button>
         <button id="sendCurrentBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
           Send Active Dump

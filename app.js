@@ -31,6 +31,20 @@ let state = loadState() || {
   rows: createSweepRows(20)
 };
 
+function createMissingAndControlRow(stepIndex) {
+  const raws = [
+    0x1A, 0x35, 0x50, 0x78, 0x93, 0xBB, 0xD6, 0xF1, // 8 fehlende Werte
+    0xFB, 0xFC, 0xFD, 0xFE, 0xFF                    // 5 Kontrollwerte rund um 0xFD
+  ];
+
+  return {
+    stepIndex,
+    raws,
+    hexPairs: raws.map((r) => r.toString(16).padStart(2, "0").toUpperCase()),
+    ampDisplays: Array(ENCODERS.length).fill("")
+  };
+}
+
 function createSweepRows(steps) {
   const count = Math.max(2, Math.min(256, Number(steps) || 20));
   const rows = [];
@@ -328,6 +342,14 @@ function bindEvents() {
     );
   };
 
+  document.getElementById("appendMissingRowBtn").onclick = () => {
+    const newRow = createMissingAndControlRow(state.rows.length);
+    state.rows.push(newRow);
+    state.activeStep = state.rows.length - 1;
+    saveState();
+    renderAll();
+  };
+
   document.getElementById("sendCurrentBtn").onclick = () => sendStepDump(state.activeStep);
 
   document.getElementById("prevStepBtn").onclick = () => {
@@ -355,7 +377,7 @@ function bindEvents() {
   };
 
   document.getElementById("exportJsonBtn").onclick = () => exportJson();
-}
+};
 
 window.addEventListener("DOMContentLoaded", () => {
   if ("serviceWorker" in navigator) {
